@@ -3,6 +3,123 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
+// CUSTOM CURSOR
+// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// CUSTOM CURSOR - Optimizovana verzija
+// ─────────────────────────────────────────────────────────────────────────────
+// Ultra-brza verzija (prati miš skoro savršeno)
+function CustomCursor() {
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const mouseX = useRef(0);
+  const mouseY = useRef(0);
+  const ringX = useRef(0);
+  const ringY = useRef(0);
+
+  useEffect(() => {
+    document.body.style.cursor = "none";
+    
+    const onMouseMove = (e: MouseEvent) => {
+      mouseX.current = e.clientX;
+      mouseY.current = e.clientY;
+      
+      // Cursor prati odmah (bez kašnjenja)
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${mouseX.current}px, ${mouseY.current}px, 0) translate(-50%, -50%)`;
+      }
+    };
+    
+    let animationId: number;
+    const animateRing = () => {
+      // Ring ima minimalno kašnjenje
+      ringX.current += (mouseX.current - ringX.current) * 0.25;
+      ringY.current += (mouseY.current - ringY.current) * 0.25;
+      
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${ringX.current}px, ${ringY.current}px, 0) translate(-50%, -50%)`;
+      }
+      
+      animationId = requestAnimationFrame(animateRing);
+    };
+    
+    window.addEventListener("mousemove", onMouseMove);
+    animateRing();
+    
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      cancelAnimationFrame(animationId);
+      document.body.style.cursor = "";
+    };
+  }, []);
+
+  // Hover efekti
+  useEffect(() => {
+    const handleMouseOver = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.width = "20px";
+        cursorRef.current.style.height = "20px";
+      }
+      if (ringRef.current) {
+        ringRef.current.style.width = "48px";
+        ringRef.current.style.height = "48px";
+        ringRef.current.style.borderColor = "rgba(0,255,135,0.8)";
+      }
+    };
+    
+    const handleMouseOut = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.width = "8px";
+        cursorRef.current.style.height = "8px";
+      }
+      if (ringRef.current) {
+        ringRef.current.style.width = "32px";
+        ringRef.current.style.height = "32px";
+        ringRef.current.style.borderColor = "rgba(0,255,135,0.4)";
+      }
+    };
+    
+    const interactiveElements = document.querySelectorAll("a, button, .btn-green, .btn-ghost, .hero-cta-p, .hero-cta-s, .svc-link, .form-submit");
+    
+    interactiveElements.forEach(el => {
+      el.addEventListener("mouseenter", handleMouseOver);
+      el.addEventListener("mouseleave", handleMouseOut);
+    });
+    
+    return () => {
+      interactiveElements.forEach(el => {
+        el.removeEventListener("mouseenter", handleMouseOver);
+        el.removeEventListener("mouseleave", handleMouseOut);
+      });
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={cursorRef}
+        className="fixed w-2 h-2 rounded-full bg-[#00ff87] pointer-events-none z-[9999]"
+        style={{
+          top: 0,
+          left: 0,
+          transition: "width 0.15s ease-out, height 0.15s ease-out",
+          mixBlendMode: "difference",
+        }}
+      />
+      <div
+        ref={ringRef}
+        className="fixed w-8 h-8 rounded-full border border-[#00ff87]/40 pointer-events-none z-[9998]"
+        style={{
+          top: 0,
+          left: 0,
+          transition: "width 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1), height 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1), border-color 0.15s ease",
+        }}
+      />
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // PODACI
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -370,7 +487,7 @@ function Nav() {
 
   return (
     <>
-      <nav className={`fixed top-0 left-0 right-0 z-100 px-5 md:px-12 h-[68px] flex items-center justify-between transition-all duration-400 ${scrolled ? "top-3 left-4 right-4 h-[58px] bg-[#050505]/85 border border-white/10 rounded-2xl backdrop-blur-xl" : "bg-transparent"}`}>
+      <nav className={`fixed top-0 left-0 right-0 z-[10000] px-5 md:px-12 h-[68px] flex items-center justify-between transition-all duration-400 ${scrolled ? "top-3 left-4 right-4 h-[58px] bg-[#050505]/85 border border-white/10 rounded-2xl backdrop-blur-xl" : "bg-transparent"}`}>
         <a href="#" className="flex items-center gap-2.5 font-extrabold text-lg tracking-[0.08em]">
           <div className="w-8 h-8 rounded-lg border border-[#00ff87]/20 bg-[#00ff87]/10 flex items-center justify-center relative">
             <div className="w-2.5 h-2.5 rounded-sm bg-[#00ff87]" />
@@ -394,7 +511,7 @@ function Nav() {
           <span className={`block w-5 h-0.5 bg-white transition-all duration-300 ${mobileOpen ? "-rotate-45 -translate-y-1.5" : ""}`} />
         </button>
       </nav>
-      <div className={`fixed inset-0 z-99 bg-[#050505]/97 backdrop-blur-xl flex flex-col items-center justify-center gap-8 transition-transform duration-400 md:hidden ${mobileOpen ? "translate-y-0" : "-translate-y-full"}`}>
+      <div className={`fixed inset-0 z-[9999] bg-[#050505]/97 backdrop-blur-xl flex flex-col items-center justify-center gap-8 transition-transform duration-400 md:hidden ${mobileOpen ? "translate-y-0" : "-translate-y-full"}`}>
         {["Usluge", "Tehnologije", "Proces", "Kontakt"].map((l) => (
           <a key={l} href={`#${l.toLowerCase() === "proces" ? "process" : l.toLowerCase()}`} className="text-white/60 text-5xl font-extrabold tracking-tight hover:text-[#00ff87] transition-colors" onClick={() => setMobileOpen(false)}>
             {l}
@@ -739,6 +856,7 @@ export default function Home() {
 
   return (
     <main className="bg-[#050505] text-white font-['Syne',sans-serif] min-h-screen">
+      <CustomCursor />  {/* DODAJ OVDJE */}
       {phase === "loading" && <LoadingScreen onReady={() => setPhase("revealing")} />}
       {phase === "revealing" && <RevealCurtain onGone={() => setPhase("done")} />}
       <div style={{ visibility: phase === "loading" ? "hidden" : "visible" }}>
