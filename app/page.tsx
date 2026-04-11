@@ -3,83 +3,71 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PODACI — mijenjaj samo ove nizove kad treba nešto promijeniti
+// PODACI
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Riječi koje se izmjenjuju u hero animaciji
-const TYPED_WORDS = [
-  "ERP sisteme.",
-  "MES rješenja.",
-  "Web aplikacije.",
-  "Mobilne aplikacije.",
-  "vaše poslovanje.",
-];
-
-// NAJDUŽA riječ — koristi se kao "sjenka" da kontejner uvijek bude iste visine
-// Promijeni ovo ako dodaješ dužu riječ u TYPED_WORDS!
+const TYPED_WORDS = ["ERP sisteme.", "MES rješenja.", "Web aplikacije.", "Mobilne aplikacije.", "vaše poslovanje."];
 const LONGEST_WORD = "Mobilne aplikacije.";
 
-// Usluge — svaki objekt = jedna kartica
 const SERVICES = [
   {
     icon: "⬡",
-    tag: "Enterprise",
+    tag: "ENTERPRISE",
     title: "ERP & MES Sistemi",
-    desc: "Kompletna ili modularna implementacija poslovnih sistema po mjeri. Upravljanje resursima, procesima i izvještavanjem.",
-    features: ["Modularni pristup", "Custom workflow", "Real-time monitoring", "Izvještaji & BI"],
+    desc: "Kompletna ili modularna implementacija poslovnih sistema po mjeri. Upravljanje resursima, procesima i izvještavanjem na jednoj platformi.",
+    features: ["Modularni pristup", "Custom workflow engine", "Real-time monitoring", "Izvještaji & Business Intelligence"],
   },
   {
     icon: "◈",
-    tag: "Web",
+    tag: "WEB",
     title: "Web Aplikacije",
     desc: "Moderne, brze i vizualno upečatljive web stranice i aplikacije. Od korporativnih prezentacija do kompleksnih web platformi.",
-    features: ["Futuristički UI/UX", "SEO optimizacija", "Mobilna responsivnost", "Headless CMS"],
+    features: ["Futuristički UI/UX dizajn", "SEO optimizacija", "Mobilna responsivnost", "Headless CMS integracija"],
   },
   {
     icon: "◎",
-    tag: "Mobile",
+    tag: "MOBILE",
     title: "Mobilne Aplikacije",
-    desc: "Native i cross-platform mobilna rješenja. Intuitivno korisničko iskustvo, performanse i sigurnost.",
-    features: ["iOS & Android", "Cross-platform", "Push notifikacije", "Offline podrška"],
+    desc: "Native i cross-platform mobilna rješenja koja proširuju vaš biznis. Intuitivno iskustvo, performanse i sigurnost na prvom mjestu.",
+    features: ["iOS & Android", "Cross-platform razvoj", "Push notifikacije", "Offline podrška"],
   },
 ];
 
-// Tech stack badgevi
 const TECH = [
-  { n: ".NET Framework", c: "Backend" },
-  { n: "Visual Studio", c: "IDE" },
-  { n: "SQL Server", c: "Baza" },
-  { n: "Next.js", c: "Web" },
-  { n: "TypeScript", c: "Jezik" },
-  { n: "React", c: "UI" },
-  { n: "Tailwind CSS", c: "Stilovi" },
-  { n: "REST API", c: "Integracija" },
-  { n: "Azure / Cloud", c: "Hosting" },
-  { n: "Git / GitHub", c: "Verzije" },
-  { n: "Figma", c: "Dizajn" },
-  { n: "Docker", c: "DevOps" },
+  { cat: "Backend", name: ".NET Framework" },
+  { cat: "IDE", name: "Visual Studio" },
+  { cat: "Baza", name: "SQL Server" },
+  { cat: "Web", name: "Next.js" },
+  { cat: "Jezik", name: "TypeScript" },
+  { cat: "UI", name: "React" },
+  { cat: "Stilovi", name: "Tailwind CSS" },
+  { cat: "API", name: "REST / GraphQL" },
+  { cat: "Cloud", name: "Azure / AWS" },
+  { cat: "Hosting", name: "Vercel / Docker" },
+  { cat: "Verzije", name: "Git / GitHub" },
+  { cat: "Dizajn", name: "Figma" },
 ];
 
-// Koraci procesa
 const STEPS = [
-  { n: "01", t: "Analiza & Dizajn",    d: "Detaljno razumijevanje vaših poslovnih potreba i UX dizajna." },
-  { n: "02", t: "Agilni razvoj",        d: "Iterativni razvoj s redovnim demo verzijama i prilagodbama." },
-  { n: "03", t: "Testiranje & QA",      d: "Sveobuhvatno testiranje performansi, sigurnosti i UX-a." },
-  { n: "04", t: "Isporuka & Podrška",   d: "Deployment, obuka korisnika i kontinuirana podrška." },
+  { num: "01", title: "Analiza & Dizajn", desc: "Detaljno razumijevanje poslovnih potreba, definisanje arhitekture i UX dizajna prije prve linije koda." },
+  { num: "02", title: "Agilni razvoj", desc: "Iterativni razvoj s redovnim demo verzijama. Uvijek imate uvid u napredak i mogućnost prilagodbe." },
+  { num: "03", title: "Testiranje & QA", desc: "Sveobuhvatno testiranje performansi, sigurnosti i korisničkog iskustva. Nulta tolerancija prema bugovima." },
+  { num: "04", title: "Isporuka & Podrška", desc: "Deployment, obuka korisnika i kontinuirana podrška. Vaš uspjeh je naš uspjeh — dugoročno." },
 ];
+
+const MARQUEE_ITEMS = [".NET Framework", "Visual Studio", "SQL Server", "Next.js", "React", "TypeScript", "Tailwind CSS", "Azure Cloud", "REST API", "Docker", "Figma", "GitHub"];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// HOOK: Typing animacija
+// TYPING HOOK
 // ─────────────────────────────────────────────────────────────────────────────
 function useTyping() {
-  const [text, setText]   = useState("");
-  const [wi,   setWi]     = useState(0);     // index trenutne riječi
-  const [ci,   setCi]     = useState(0);     // index trenutnog slova
-  const [del,  setDel]    = useState(false); // da li brišemo
+  const [text, setText] = useState("");
+  const [wi, setWi] = useState(0);
+  const [ci, setCi] = useState(0);
+  const [del, setDel] = useState(false);
 
   useEffect(() => {
-    const word  = TYPED_WORDS[wi];
-    // Brzine: brisanje=40ms, pauza na kraju=1800ms, tipkanje=80ms
+    const word = TYPED_WORDS[wi];
     const delay = del ? 40 : ci === word.length ? 1800 : 80;
 
     const t = setTimeout(() => {
@@ -104,37 +92,27 @@ function useTyping() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LOADER — assembling animacija + progress bar (automatski prelazi na curtain)
+// LOADER (zelena tema)
 // ─────────────────────────────────────────────────────────────────────────────
 function LoadingScreen({ onReady }: { onReady: () => void }) {
   const [progress, setProgress] = useState(0);
   const [assembled, setAssembled] = useState(false);
   const hasTriggered = useRef(false);
 
-  // Blokiraj scroll dok je loader aktivan
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, []);
 
-  // Logo se sklapa 250ms nakon mounta
   useEffect(() => {
     const t = setTimeout(() => setAssembled(true), 250);
     return () => clearTimeout(t);
   }, []);
 
-  // Progress bar — simulira učitavanje
   useEffect(() => {
     let p = 0;
     const iv = setInterval(() => {
-      const step =
-        p < 60
-          ? Math.random() * 6 + 2
-          : p < 90
-          ? Math.random() * 2 + 0.5
-          : Math.random() * 0.8 + 0.1;
+      const step = p < 60 ? Math.random() * 6 + 2 : p < 90 ? Math.random() * 2 + 0.5 : Math.random() * 0.8 + 0.1;
       p = Math.min(p + step, 100);
       setProgress(p);
       if (p >= 100) clearInterval(iv);
@@ -142,31 +120,22 @@ function LoadingScreen({ onReady }: { onReady: () => void }) {
     return () => clearInterval(iv);
   }, []);
 
-  // Kada progress dođe do 100%, pozovi onReady automatski (nakon kratke pauze)
   useEffect(() => {
     if (progress >= 100 && !hasTriggered.current) {
       hasTriggered.current = true;
-      const t = setTimeout(() => {
-        onReady();
-      }, 400); // mala pauza da se vidi 100%
-      return () => clearTimeout(t);
+      setTimeout(() => onReady(), 400);
     }
   }, [progress, onReady]);
 
   return (
-    <div className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center overflow-hidden">
-      {/* Grid pozadina */}
+    <div className="fixed inset-0 z-[200] bg-[#050505] flex flex-col items-center justify-center overflow-hidden">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage:
-            "linear-gradient(rgba(220,38,38,0.05) 1px,transparent 1px)," +
-            "linear-gradient(90deg,rgba(220,38,38,0.05) 1px,transparent 1px)",
+          backgroundImage: "linear-gradient(rgba(0,255,135,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,135,0.03) 1px,transparent 1px)",
           backgroundSize: "60px 60px",
         }}
       />
-
-      {/* Logo assembly */}
       <div className="relative w-14 h-14 mb-5">
         {[
           { top: 0, left: 0, tx: "-10px", ty: "-10px", op: 1.0, d: 0 },
@@ -176,12 +145,9 @@ function LoadingScreen({ onReady }: { onReady: () => void }) {
         ].map(({ top, left, right, bottom, tx, ty, op, d }, i) => (
           <div
             key={i}
-            className="absolute w-6 h-6 rounded-sm bg-red-600"
+            className="absolute w-6 h-6 rounded-sm bg-[#00ff87]"
             style={{
-              top,
-              left,
-              right,
-              bottom,
+              top, left, right, bottom,
               opacity: assembled ? op : 0,
               transform: assembled ? "translate(0,0)" : `translate(${tx},${ty})`,
               transition: `opacity 0.4s ease ${d}ms, transform 0.45s ease ${d}ms`,
@@ -189,14 +155,12 @@ function LoadingScreen({ onReady }: { onReady: () => void }) {
           />
         ))}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="w-2.5 h-2.5 bg-black rounded-sm" />
+          <div className="w-2.5 h-2.5 bg-[#050505] rounded-sm" />
         </div>
       </div>
-
-      {/* Wordmark */}
       <div className="overflow-hidden mb-10">
         <span
-          className="font-display font-bold text-xl tracking-[0.3em] text-white block"
+          className="font-bold text-xl tracking-[0.3em] text-white block"
           style={{
             transform: assembled ? "translateY(0)" : "translateY(110%)",
             opacity: assembled ? 1 : 0,
@@ -206,43 +170,24 @@ function LoadingScreen({ onReady }: { onReady: () => void }) {
           NEXORA
         </span>
       </div>
-
-      {/* Progress bar */}
       <div className="w-52 flex flex-col gap-2.5 items-center">
         <div className="w-full h-px bg-white/10 rounded-full overflow-hidden">
           <div
-            className="h-full rounded-full"
-            style={{
-              width: `${progress}%`,
-              background: "linear-gradient(90deg, rgb(185,28,28), rgb(239,68,68))",
-              transition: "width 0.12s ease-out",
-            }}
+            className="h-full rounded-full bg-[#00ff87]"
+            style={{ width: `${progress}%`, transition: "width 0.12s ease-out" }}
           />
         </div>
         <div className="w-full flex items-center justify-between">
-          <span className="font-mono text-[10px] text-gray-600 tracking-widest uppercase">
-            Učitavanje
-          </span>
-          <span className="font-mono text-[10px] text-gray-500">
-            {Math.floor(progress)}%
-          </span>
+          <span className="font-mono text-[10px] text-gray-600 tracking-widest uppercase">Učitavanje</span>
+          <span className="font-mono text-[10px] text-gray-500">{Math.floor(progress)}%</span>
         </div>
       </div>
-
-      {/* Opcionalno: mali hint da će uskoro biti moguć scroll (nije klikabilan) */}
-      {progress >= 100 && (
-        <div className="absolute bottom-10 flex flex-col items-center gap-3 animate-pulse">
-          <p className="font-mono text-[11px] text-gray-500 tracking-widest">
-            Pripremam stranicu...
-          </p>
-        </div>
-      )}
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// REVEAL CURTAIN — nestaje na bilo kakav scroll ili klik
+// REVEAL CURTAIN
 // ─────────────────────────────────────────────────────────────────────────────
 function RevealCurtain({ onGone }: { onGone: () => void }) {
   const [flying, setFlying] = useState(false);
@@ -250,9 +195,7 @@ function RevealCurtain({ onGone }: { onGone: () => void }) {
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, []);
 
   const complete = useCallback(() => {
@@ -265,28 +208,17 @@ function RevealCurtain({ onGone }: { onGone: () => void }) {
   }, [onGone]);
 
   useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (isGone.current) return;
-      e.preventDefault();
-      complete();
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (isGone.current) return;
-      e.preventDefault();
-      complete();
-    };
+    const onWheel = (e: WheelEvent) => { if (!isGone.current) { e.preventDefault(); complete(); } };
+    const onTouchMove = (e: TouchEvent) => { if (!isGone.current) { e.preventDefault(); complete(); } };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isGone.current) return;
-      if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === " " || e.key === "PageUp" || e.key === "PageDown") {
+      if (!isGone.current && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === " " || e.key === "PageUp" || e.key === "PageDown")) {
         e.preventDefault();
         complete();
       }
     };
-
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("keydown", onKeyDown);
-
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchmove", onTouchMove);
@@ -296,356 +228,289 @@ function RevealCurtain({ onGone }: { onGone: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[150] bg-black flex flex-col items-center justify-end pb-12 select-none cursor-pointer"
+      className="fixed inset-0 z-[150] bg-[#050505] flex flex-col items-center justify-end pb-12 select-none cursor-pointer"
       onClick={complete}
       style={{
         transform: flying ? "translateY(-105%)" : "translateY(0)",
         transition: flying ? "transform 0.6s cubic-bezier(0.4,0,0.2,1)" : "none",
       }}
     >
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(220,38,38,0.05) 1px,transparent 1px)," +
-            "linear-gradient(90deg,rgba(220,38,38,0.05) 1px,transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
+      <div className="absolute inset-0 pointer-events-none" style={{
+        backgroundImage: "linear-gradient(rgba(0,255,135,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,135,0.03) 1px,transparent 1px)",
+        backgroundSize: "60px 60px",
+      }} />
       <div className="flex flex-col items-center gap-3 z-10 pointer-events-none">
         <div style={{ animation: "arrowBounce 1.5s ease-in-out infinite" }} className="flex flex-col items-center gap-1">
-          <div style={{
-            width: 0, height: 0,
-            borderLeft: "6px solid transparent",
-            borderRight: "6px solid transparent",
-            borderBottom: "7px solid rgba(239,68,68,0.8)",
-          }} />
-          <div className="w-px h-5 bg-red-500/60" />
+          <div style={{ width: 0, height: 0, borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderBottom: "7px solid rgba(0,255,135,0.8)" }} />
+          <div className="w-px h-5 bg-[#00ff87]/60" />
         </div>
-        <p className="font-mono text-[11px] text-gray-500 tracking-widest">
-          SCROLL / KLIKNI ZA ULAZ
-        </p>
+        <p className="font-mono text-[11px] text-gray-500 tracking-widest">SCROLL / KLIKNI ZA ULAZ</p>
       </div>
       <style>{`
-        @keyframes arrowBounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
-        }
+        @keyframes arrowBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
       `}</style>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// HERO CANVAS PARTICLES
+// ─────────────────────────────────────────────────────────────────────────────
+function HeroCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let W = 0, H = 0;
+    let pts: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
+    let mouseX = 0, mouseY = 0;
+    let animationId: number;
+
+    const resize = () => {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+      init();
+    };
+
+    const init = () => {
+      pts = [];
+      const n = Math.min(80, Math.floor((W * H) / 12000));
+      for (let i = 0; i < n; i++) {
+        pts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 1.5 + 0.5,
+        });
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      pts.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        const dx = p.x - mouseX;
+        const dy = p.y - mouseY;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 100) {
+          p.vx += (dx / d) * 0.04;
+          p.vy += (dy / d) * 0.04;
+        }
+        const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+        if (spd > 0.8) {
+          p.vx = (p.vx / spd) * 0.8;
+          p.vy = (p.vy / spd) * 0.8;
+        }
+      });
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x;
+          const dy = pts[i].y - pts[j].y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 140) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.strokeStyle = `rgba(0,255,135,${(1 - d / 140) * 0.12})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      pts.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0,255,135,0.4)";
+        ctx.fill();
+      });
+      animationId = requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    canvas.addEventListener("mousemove", handleMouseMove);
+    draw();
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("mousemove", handleMouseMove);
+      cancelAnimationFrame(animationId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // NAVIGATION
 // ─────────────────────────────────────────────────────────────────────────────
 function Nav() {
-  const [scrolled,        setScrolled]        = useState(false);
-  const [mobileMenuOpen,  setMobileMenuOpen]  = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    // Promijeni izgled nakon 60px scroll-a
-    const fn = () => setScrolled(window.scrollY > 60);
+    const fn = () => setScrolled(window.scrollY > 80);
     window.addEventListener("scroll", fn, { passive: true });
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
   return (
     <>
-      {/*
-       * NAVBAR LOGIKA:
-       * scrolled=false → puna širina, vrh stranice, transparentan bg
-       * scrolled=true  → floating pill sa blur-om, odmaknut od rubova
-       */}
-      <nav
-        className={`
-          fixed z-50 flex items-center justify-between h-16
-          transition-all duration-400
-          ${scrolled
-            // FLOATING: zaobljene ivice, blur, border — "lebdi" 
-            ? "top-3 left-3 right-3 md:top-4 md:left-4 md:right-4 px-5 md:px-8 rounded-2xl border border-red-500/30 bg-black/85 backdrop-blur-xl shadow-lg shadow-black/50"
-            // NORMALAN: full-width pri vrhu, transparentan
-            : "top-0 left-0 right-0 px-6 md:px-10 bg-transparent"
-          }
-        `}
-      >
-        <a href="#" className="flex items-center gap-2.5 no-underline">
-          <div className="w-8 h-8 rounded-lg border border-red-500/30 bg-red-500/10 flex items-center justify-center">
-            <div className="w-2.5 h-2.5 rounded-sm bg-gradient-to-br from-red-500 to-red-700" />
+      <nav className={`fixed top-0 left-0 right-0 z-100 px-5 md:px-12 h-[68px] flex items-center justify-between transition-all duration-400 ${scrolled ? "top-3 left-4 right-4 h-[58px] bg-[#050505]/85 border border-white/10 rounded-2xl backdrop-blur-xl" : "bg-transparent"}`}>
+        <a href="#" className="flex items-center gap-2.5 font-extrabold text-lg tracking-[0.08em]">
+          <div className="w-8 h-8 rounded-lg border border-[#00ff87]/20 bg-[#00ff87]/10 flex items-center justify-center relative">
+            <div className="w-2.5 h-2.5 rounded-sm bg-[#00ff87]" />
           </div>
-          <span className="font-display font-bold text-lg tracking-wider text-white">Nexora</span>
+          Nexora
         </a>
-
-        {/* Desktop linkovi */}
-        <div className="hidden md:flex items-center gap-8">
-          {["Usluge", "Tehnologije", "O nama", "Kontakt"].map((l) => (
-            <a
-              key={l}
-              href={`#${l.toLowerCase()}`}
-              className="text-gray-400 hover:text-red-500 text-sm font-medium tracking-wide no-underline transition-colors"
-            >
+        <div className="hidden md:flex items-center gap-9">
+          {["Usluge", "Tehnologije", "Proces", "Kontakt"].map((l) => (
+            <a key={l} href={`#${l.toLowerCase() === "proces" ? "process" : l.toLowerCase()}`} className="text-white/50 text-[13px] font-medium tracking-wide hover:text-white transition-colors relative after:content-[''] after:absolute after:bottom-[-3px] after:left-0 after:w-0 after:h-px after:bg-[#00ff87] after:transition-all after:duration-300 hover:after:w-full">
               {l}
             </a>
           ))}
         </div>
-
-        {/* Desktop CTA dugmad */}
         <div className="hidden md:flex gap-2.5">
-          <button className="border border-white/10 text-gray-400 font-medium text-xs px-5 py-2.5 rounded-lg bg-transparent hover:border-red-500/40 hover:text-red-500 transition-all">
-            Podrška
-          </button>
-          <a
-            href="#kontakt"
-            className="bg-red-600 hover:bg-red-500 text-white font-bold text-xs px-5 py-2.5 rounded-lg no-underline transition-all flex items-center"
-          >
-            Pokreni projekat →
-          </a>
+          <button className="px-5 py-2 rounded-lg text-[13px] font-semibold border border-white/10 text-white/50 bg-transparent hover:border-[#00ff87]/30 hover:text-[#00ff87] transition-all">Podrška</button>
+          <a href="#kontakt" className="px-[22px] py-2.5 rounded-lg text-[13px] font-bold bg-[#00ff87] text-[#050505] hover:bg-white transition-all">Pokreni projekat →</a>
         </div>
-
-        {/* Mobile hamburger */}
-        <button
-          className="md:hidden flex flex-col gap-1.5 p-2"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Otvori meni"
-        >
-          <span className={`block w-6 h-0.5 bg-white transition-all duration-300 origin-center ${mobileMenuOpen ? "rotate-45 translate-y-2" : ""}`} />
-          <span className={`block w-6 h-0.5 bg-white transition-all duration-300 ${mobileMenuOpen ? "opacity-0" : ""}`} />
-          <span className={`block w-6 h-0.5 bg-white transition-all duration-300 origin-center ${mobileMenuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+        <button className="md:hidden flex flex-col gap-1.5 p-2" onClick={() => setMobileOpen(!mobileOpen)}>
+          <span className={`block w-5 h-0.5 bg-white transition-all duration-300 ${mobileOpen ? "rotate-45 translate-y-1.5" : ""}`} />
+          <span className={`block w-5 h-0.5 bg-white transition-all duration-300 ${mobileOpen ? "opacity-0" : ""}`} />
+          <span className={`block w-5 h-0.5 bg-white transition-all duration-300 ${mobileOpen ? "-rotate-45 -translate-y-1.5" : ""}`} />
         </button>
       </nav>
-
-      {/* Mobile meni dropdown */}
-      <div
-        className={`
-          fixed z-40 rounded-2xl border border-red-500/30 bg-black/95 backdrop-blur-xl
-          transition-all duration-300 overflow-hidden md:hidden
-          ${mobileMenuOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"}
-          ${scrolled ? "top-[72px] left-3 right-3" : "top-16 left-4 right-4"}
-        `}
-      >
-        <div className="flex flex-col p-4 gap-3">
-          {["Usluge", "Tehnologije", "O nama", "Kontakt"].map((l) => (
-            <a
-              key={l}
-              href={`#${l.toLowerCase()}`}
-              className="text-gray-400 hover:text-red-500 text-sm font-medium py-2 no-underline transition-colors border-b border-white/5 last:border-0"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {l}
-            </a>
-          ))}
-          <div className="flex flex-col gap-2 pt-2">
-            <button className="border border-white/10 text-gray-400 font-medium text-xs px-5 py-2.5 rounded-lg bg-transparent w-full">
-              Podrška
-            </button>
-            <a
-              href="#kontakt"
-              className="bg-red-600 text-white font-bold text-xs px-5 py-2.5 rounded-lg no-underline text-center"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Pokreni projekat →
-            </a>
-          </div>
-        </div>
+      <div className={`fixed inset-0 z-99 bg-[#050505]/97 backdrop-blur-xl flex flex-col items-center justify-center gap-8 transition-transform duration-400 md:hidden ${mobileOpen ? "translate-y-0" : "-translate-y-full"}`}>
+        {["Usluge", "Tehnologije", "Proces", "Kontakt"].map((l) => (
+          <a key={l} href={`#${l.toLowerCase() === "proces" ? "process" : l.toLowerCase()}`} className="text-white/60 text-5xl font-extrabold tracking-tight hover:text-[#00ff87] transition-colors" onClick={() => setMobileOpen(false)}>
+            {l}
+          </a>
+        ))}
+        <a href="#kontakt" className="mt-4 px-9 py-4 rounded-xl text-base font-bold bg-[#00ff87] text-[#050505]" onClick={() => setMobileOpen(false)}>Pokreni projekat →</a>
       </div>
     </>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// HERO
+// HERO SECTION
 // ─────────────────────────────────────────────────────────────────────────────
 function Hero() {
   const typed = useTyping();
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center text-center px-6 md:px-10 pt-24 pb-20 overflow-hidden grid-bg">
-      {/* Glow efekti u pozadini */}
-      <div className="absolute top-1/4 left-[20%] w-[400px] h-[400px] rounded-full bg-gradient-to-r from-red-500/10 to-transparent pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[15%] w-[320px] h-[320px] rounded-full bg-gradient-to-l from-red-500/10 to-transparent pointer-events-none" />
-      {/* Kutni ukras */}
-      <div className="absolute top-20 right-10 w-px h-16 bg-gradient-to-b from-red-500 to-transparent hidden md:block" />
-      <div className="absolute top-20 right-10 w-16 h-px bg-gradient-to-l from-red-500 to-transparent hidden md:block" />
-
-      <div className="relative z-10 max-w-4xl mx-auto w-full">
-        {/* Animated badge */}
-        <div className="inline-flex items-center gap-2 mb-7 border border-red-500/25 bg-red-500/10 text-red-500 font-mono text-[11px] py-2 px-5 rounded-full">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block animate-pulse" />
+    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden px-5 pt-24 pb-16">
+      <HeroCanvas />
+      <div className="relative z-10 text-center max-w-[1000px] w-full">
+        <div className="inline-flex items-center gap-2 border border-[#00ff87]/20 bg-[#00ff87]/10 text-[#00ff87] font-mono text-[11px] px-5 py-2 rounded-full mb-8">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#00ff87] animate-pulse" />
           Nexora — Softverska rješenja novog doba
         </div>
-
-        {/*
-         * ── H1 SA TYPING ANIMACIJOM ──
-         *
-         * PROBLEM koji je bio: kontejner mijenja visinu dok se tekst tipka/briše → layout shift
-         * RJEŠENJE: "ghost" tehnika
-         *
-         * Unutar <span className="relative block"> postoje dva elementa:
-         * 1. GHOST span (invisible) — prikazuje NAJDUŽU moguću riječ bez vidljivosti.
-         *    Jedina mu svrha je da zauzme prostor i fiksira visinu+širinu kontejnera.
-         *    Korisnik ga ne vidi (visibility:hidden ne, nego invisible Tailwind klasa = opacity 0).
-         *
-         * 2. REAL span (absolute) — stvarni typing tekst, pozicioniran exact iznad ghosta.
-         *    paddingBottom: "0.2em" → sprječava da slova j, g, p, y, q budu odrezana
-         *    (descenders = dijelovi slova koji idu ispod baseline-a)
-         *
-         * whitespace-nowrap → tekst nikad ne prelazi u drugi red = nema layout shifta
-         */}
-        <h1 className="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-8 md:mb-6">
-          {/* "Gradimo" — gornji dio */}
-          <span className="gradient-text-white block mb-2 md:mb-3 leading-tight">
-            Gradimo
-          </span>
-
-          {/* Typing kontejner */}
-          <span
-            className="relative block leading-none"
-            style={{ paddingBottom: "0.2em" /* prostor za descenders */ }}
-          >
-            {/* ─── GHOST (sjenka za sizing) ─── */}
-            <span
-              className="invisible whitespace-nowrap select-none pointer-events-none leading-none"
-              aria-hidden="true"
-            >
-              {LONGEST_WORD}
-            </span>
-
-            {/* ─── PRAVI typing tekst ─── */}
-            <span
-              className="gradient-text-red absolute inset-0 flex items-center justify-center whitespace-nowrap leading-none"
-              style={{ paddingBottom: "0.2em" }}
-            >
+        <h1 className="text-[clamp(52px,10vw,130px)] font-extrabold leading-[0.92] tracking-[-0.03em] mb-3">
+          <span className="block bg-gradient-to-br from-white to-white/60 bg-clip-text text-transparent">Gradimo</span>
+          <span className="relative block text-[#00ff87] min-h-[1.2em]" style={{ textShadow: "0 0 80px rgba(0,255,135,0.3)" }}>
+            <span className="invisible whitespace-nowrap">{LONGEST_WORD}</span>
+            <span className="absolute inset-0 flex items-center justify-center whitespace-nowrap">
               {typed}
-              {/*
-               * KURSOR — inline-block span, NE div!
-               * width: 3px, height: 0.75em = proporcionalan veličini fonta
-               * align-middle = vertikalno centriran uz slova
-               * animation blink = trepći
-               */}
-              <span
-                className="inline-block ml-[0.12em] bg-red-500 rounded-full align-middle flex-shrink-0"
-                style={{
-                  width:     "3px",
-                  height:    "0.75em",
-                  animation: "blink 1s step-end infinite",
-                }}
-              />
+              <span className="inline-block w-[3px] h-[0.75em] bg-[#00ff87] rounded-full ml-1 align-middle animate-blink" />
             </span>
           </span>
         </h1>
-
-        {/* Podnaslov */}
-        <p className="text-gray-400 text-base md:text-lg max-w-2xl mx-auto mb-9 leading-relaxed">
-          Od kompleksnih ERP/MES sistema do modernih web i mobilnih rješenja
-          <br className="hidden sm:block" />
-          — Nexora transformiše vaše poslovne procese.
+        <p className="text-white/45 text-[clamp(14px,1.6vw,17px)] max-w-[520px] mx-auto my-6 leading-relaxed">
+          Od kompleksnih ERP/MES sistema do modernih web i mobilnih rješenja — precizno inženjerstvo koje transformiše poslovanje.
         </p>
-
-        {/* CTA dugmad */}
-        <div className="flex gap-3 sm:gap-4 justify-center flex-wrap">
-          <a
-            href="#kontakt"
-            className="bg-red-600 hover:bg-red-500 text-white font-bold text-sm px-7 sm:px-8 py-3.5 rounded-xl no-underline inline-block transition-all"
-          >
-            Pokreni projekat →
-          </a>
-          <a
-            href="#usluge"
-            className="border border-white/10 text-gray-400 bg-transparent font-medium text-sm px-7 sm:px-8 py-3.5 rounded-xl no-underline hover:border-red-500/40 hover:text-red-500 hover:bg-red-500/5 transition-all"
-          >
-            Pogledaj usluge
-          </a>
+        <div className="flex gap-3.5 justify-center flex-wrap">
+          <a href="#kontakt" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-[15px] font-bold bg-[#00ff87] text-[#050505] hover:bg-white hover:translate-y-[-2px] transition-all">Pokreni projekat →</a>
+          <a href="#usluge" className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl text-[15px] font-semibold border border-white/10 text-white/60 hover:border-[#00ff87]/30 hover:text-[#00ff87] hover:translate-y-[-2px] transition-all">Istraži usluge</a>
         </div>
-
-        {/* Stats kartice */}
-        <div className="flex gap-3 justify-center mt-12 sm:mt-14 flex-wrap">
-          {[
-            { v: ".NET", l: "Framework" },
-            { v: "ERP+", l: "Enterprise grade" },
-            { v: "24/7", l: "Podrška" },
-          ].map((s) => (
-            <div
-              key={s.l}
-              className="border border-white/10 bg-white/5 rounded-xl py-3 sm:py-3.5 px-5 sm:px-7 text-center hover:border-red-500/30 transition-all"
-            >
-              <div className="font-display font-bold text-lg sm:text-xl text-red-500">{s.v}</div>
-              <div className="text-[11px] text-gray-500 mt-1">{s.l}</div>
+        <div className="flex gap-4 justify-center mt-14 flex-wrap">
+          {[{ v: ".NET", l: "Framework" }, { v: "ERP+", l: "Enterprise" }, { v: "24/7", l: "Podrška" }, { v: "100%", l: "Custom" }].map((s) => (
+            <div key={s.l} className="text-center px-6 py-4 border border-white/10 rounded-xl bg-white/5 min-w-[100px] hover:border-[#00ff87]/30 transition-all">
+              <div className="text-[22px] font-extrabold text-[#00ff87] font-mono">{s.v}</div>
+              <div className="text-[11px] text-white/35 mt-1 tracking-wide">{s.l}</div>
             </div>
           ))}
         </div>
       </div>
-
-      {/* Fade prema dole */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
-
-      {/* Keyframes ovdje jer su u komponenti koja se uvijek renderuje */}
-      <style>{`
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50%       { opacity: 0; }
-        }
-      `}</style>
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+        <div className="w-px h-10 bg-gradient-to-b from-transparent to-[#00ff87] animate-scrollLine" />
+        <div className="font-mono text-[9px] text-white/25 tracking-[0.15em]">SCROLL</div>
+      </div>
     </section>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SERVICES
+// MARQUEE
+// ─────────────────────────────────────────────────────────────────────────────
+function Marquee() {
+  return (
+    <div className="py-5 border-y border-white/10 bg-[#0a0a0a] overflow-hidden relative">
+      <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
+      <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
+      <div className="flex whitespace-nowrap animate-marquee">
+        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+          <span key={i} className="inline-flex items-center gap-2.5 px-10 text-xs font-semibold text-white/25 tracking-[0.1em] uppercase border-r border-white/10 last:border-r-0">
+            <span className="w-1 h-1 rounded-full bg-[#00ff87]" />
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SERVICES SECTION
 // ─────────────────────────────────────────────────────────────────────────────
 function Services() {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
-    <section id="usluge" className="py-20 sm:py-24 px-6 md:px-10">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-12 sm:mb-14">
-          <span className="font-mono text-[11px] text-red-500 tracking-wider block mb-3">// USLUGE</span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl mb-3.5 leading-tight text-white">
-            Šta gradimo{" "}
-            <span className="gradient-text-red">za vas</span>
-          </h2>
-          <p className="text-gray-400 text-base max-w-xl">
-            Tri ključne oblasti u kojima Nexora isporučuje rezultate.
-          </p>
-        </div>
-
-        {/* Grid kartica: 1 kolona na mob, 2 na sm, 3 na md+ */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+    <section id="usluge" className="py-20 md:py-32 px-5 md:px-20">
+      <div className="max-w-[1200px] mx-auto">
+        <span className="font-mono text-[11px] text-[#00ff87] tracking-[0.15em] block mb-3">// USLUGE</span>
+        <h2 className="text-[clamp(36px,5vw,64px)] font-extrabold leading-[1] tracking-[-0.02em] mb-4">Šta <span className="text-[#00ff87]">gradimo</span><br />za vas</h2>
+        <p className="text-white/45 text-[clamp(14px,1.5vw,16px)] max-w-lg">Tri ključne oblasti u kojima Nexora isporučuje rezultate koji nadmašuju očekivanja.</p>
+        <div className="grid md:grid-cols-3 gap-4 mt-14">
           {SERVICES.map((svc, i) => (
             <div
               key={svc.title}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
-              className={`
-                bg-white/5 border rounded-2xl p-6 md:p-8 flex flex-col
-                transition-all duration-300 cursor-default
-                ${hovered === i
-                  ? "border-red-500/40 -translate-y-1 shadow-lg shadow-red-500/10"
-                  : "border-white/10"}
-              `}
+              className="border border-white/10 bg-[#0a0a0a] rounded-2xl p-6 md:p-9 transition-all duration-400 relative overflow-hidden"
+              style={{
+                transform: hovered === i ? "translateY(-6px)" : "none",
+                borderColor: hovered === i ? "rgba(0,255,135,0.3)" : "",
+                boxShadow: hovered === i ? "0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,255,135,0.1)" : "",
+              }}
             >
               <div className="flex justify-between items-start mb-5">
-                <span className="text-4xl text-red-500">{svc.icon}</span>
-                <span className="border border-red-500/40 bg-red-500/10 text-red-500 font-mono text-[10px] py-1 px-3 rounded-md">
-                  {svc.tag}
-                </span>
+                <span className="text-3xl">{svc.icon}</span>
+                <span className="font-mono text-[10px] border border-[#00ff87]/20 bg-[#00ff87]/10 text-[#00ff87] px-3 py-1 rounded-md tracking-wide">{svc.tag}</span>
               </div>
-              <h3 className="font-display font-bold text-xl mb-3 text-white">{svc.title}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed mb-5 flex-1">{svc.desc}</p>
-              <ul className="list-none flex flex-col gap-2 mb-6">
+              <h3 className="text-xl font-bold mb-2.5">{svc.title}</h3>
+              <p className="text-white/45 text-[13px] leading-relaxed mb-5 flex-1">{svc.desc}</p>
+              <ul className="list-none mb-6 space-y-1.5">
                 {svc.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-sm">
-                    <span className="text-red-500 flex-shrink-0">▸</span>
-                    <span className="text-gray-400">{f}</span>
-                  </li>
+                  <li key={f} className="flex items-center gap-2 text-[13px] text-white/45"><span className="w-1 h-1 rounded-full bg-[#00ff87]" />{f}</li>
                 ))}
               </ul>
-              <a
-                href="#kontakt"
-                className="text-red-500 text-sm font-medium no-underline flex items-center gap-1.5 hover:gap-3 transition-all"
-              >
-                Saznaj više <span>→</span>
-              </a>
+              <a href="#kontakt" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#00ff87] hover:gap-3 transition-all">Saznaj više →</a>
             </div>
           ))}
         </div>
@@ -655,59 +520,84 @@ function Services() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TECHNOLOGIES
+// STATS SECTION
 // ─────────────────────────────────────────────────────────────────────────────
-function Technologies() {
-  const [hovered, setHovered] = useState<number | null>(null);
+function Stats() {
+  const [counts, setCounts] = useState([0, 0, 0, 0]);
+  const hasAnimated = useRef(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const targets = [50, 99, 5, 24];
+          const suffixes = ["+", "%", "+", "/7"];
+          const duration = 1800;
+          const startTime = performance.now();
+          const animate = (now: number) => {
+            const elapsed = now - startTime;
+            const p = Math.min(elapsed / duration, 1);
+            const ease = 1 - Math.pow(1 - p, 4);
+            setCounts(targets.map((t) => Math.round(t * ease)));
+            if (p < 1) requestAnimationFrame(animate);
+          };
+          requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const stats = [
+    { val: counts[0], suffix: "+", label: "ZAVRŠENIH PROJEKATA" },
+    { val: counts[1], suffix: "%", label: "ZADOVOLJNIH KLIJENATA" },
+    { val: counts[2], suffix: "+", label: "GODINA ISKUSTVA" },
+    { val: counts[3], suffix: "/7", label: "TEHNIČKA PODRŠKA" },
+  ];
 
   return (
-    <section id="tehnologije" className="py-20 sm:py-24 px-6 md:px-10 border-y border-white/10">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-20 items-center">
-        {/* Lijeva strana — tekst */}
+    <div ref={ref} className="py-16 md:py-24 px-5 md:px-20 bg-[#0a0a0a] border-y border-white/10 relative overflow-hidden">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[radial-gradient(circle,rgba(0,255,135,0.04),transparent_70%)] pointer-events-none" />
+      <div className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-px">
+        {stats.map((s, i) => (
+          <div key={s.label} className="text-center py-10 px-6 border-r border-white/10 last:border-r-0 even:border-r-0 md:even:border-r border-white/10">
+            <div className="text-[clamp(40px,5vw,64px)] font-extrabold text-[#00ff87] font-mono leading-none">
+              {s.val}{s.suffix}
+            </div>
+            <div className="text-[13px] text-white/40 mt-2.5 tracking-wide">{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TECH SECTION
+// ─────────────────────────────────────────────────────────────────────────────
+function Technologies() {
+  return (
+    <section id="tehnologije" className="py-20 md:py-32 px-5 md:px-20">
+      <div className="max-w-[1200px] mx-auto grid md:grid-cols-2 gap-10 md:gap-24 items-center">
         <div>
-          <span className="font-mono text-[11px] text-red-500 tracking-wider block mb-3">// TEHNOLOGIJE</span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-tight mb-5 text-white">
-            Precizan stack.<br />
-            <span className="text-red-500">Provjereni alati.</span>
-          </h2>
-          <p className="text-gray-400 text-base leading-relaxed mb-4">
-            Koristimo industrijski standard tehnologije kombinirane s modernim pristupom razvoju.
-          </p>
-          <p className="text-gray-500 text-sm leading-relaxed mb-9">
-            Naša .NET infrastruktura za enterprise rješenja kombinirana s Next.js frontom
-            osigurava brzinu i stabilnost.
-          </p>
-          <div className="flex items-center gap-8">
-            <div>
-              <div className="font-display font-bold text-3xl text-red-500">10+</div>
-              <div className="text-xs text-gray-500 mt-1">Tech partnerstava</div>
-            </div>
-            <div className="w-px h-12 bg-white/10" />
-            <div>
-              <div className="font-display font-bold text-3xl text-red-500">100%</div>
-              <div className="text-xs text-gray-500 mt-1">Custom rješenja</div>
-            </div>
+          <span className="font-mono text-[11px] text-[#00ff87] tracking-[0.15em] block mb-3">// TEHNOLOGIJE</span>
+          <h2 className="text-[clamp(36px,5vw,64px)] font-extrabold leading-[1] tracking-[-0.02em] mb-4">Precizan stack.<br /><span className="text-[#00ff87]">Provjereni alati.</span></h2>
+          <p className="text-white/45 text-[clamp(14px,1.5vw,16px)] max-w-lg mb-9">Svaki alat u našem stacku izabran je s razlogom — sigurnost, skalabilnost i brzina isporuke. .NET infrastruktura + modern web stack.</p>
+          <div className="flex gap-8">
+            <div><div className="text-[clamp(28px,4vw,40px)] font-extrabold text-[#00ff87] font-mono">10+</div><div className="text-xs text-white/35 mt-1 tracking-wide">TECH PARTNERSTAVA</div></div>
+            <div className="w-px bg-white/10" />
+            <div><div className="text-[clamp(28px,4vw,40px)] font-extrabold text-[#00ff87] font-mono">100%</div><div className="text-xs text-white/35 mt-1 tracking-wide">CUSTOM RJEŠENJA</div></div>
           </div>
         </div>
-
-        {/* Desna strana — tech grid */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {TECH.map((t, i) => (
-            <div
-              key={t.n}
-              onMouseEnter={() => setHovered(i)}
-              onMouseLeave={() => setHovered(null)}
-              className={`
-                border rounded-xl p-2 sm:p-2.5 font-mono transition-all cursor-default
-                ${hovered === i
-                  ? "border-red-500 bg-red-500/10"
-                  : "border-white/10 bg-white/5"}
-              `}
-            >
-              <div className="text-[10px] text-gray-500 mb-1">{t.c}</div>
-              <div className={`text-[11px] sm:text-xs font-medium leading-tight ${hovered === i ? "text-red-500" : "text-gray-400"}`}>
-                {t.n}
-              </div>
+            <div key={t.name} className="border border-white/10 bg-white/5 rounded-xl p-3 transition-all hover:border-[#00ff87] hover:bg-[#00ff87]/10 hover:-translate-y-0.5">
+              <div className="font-mono text-[9px] text-white/25 tracking-[0.1em] uppercase mb-1">{t.cat}</div>
+              <div className="text-[13px] font-semibold text-white/65 group-hover:text-[#00ff87]">{t.name}</div>
             </div>
           ))}
         </div>
@@ -717,29 +607,21 @@ function Technologies() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PROCESS
+// PROCESS SECTION
 // ─────────────────────────────────────────────────────────────────────────────
 function Process() {
   return (
-    <section id="o-nama" className="py-20 sm:py-24 px-6 md:px-10 grid-bg">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12 sm:mb-14">
-          <span className="font-mono text-[11px] text-red-500 tracking-wider block mb-3">// KAKO RADIMO</span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white">
-            Proces koji{" "}
-            <span className="gradient-text-red">isporučuje rezultate</span>
-          </h2>
-        </div>
-
-        {/* Grid: 1 kol mob, 2 kol sm, 4 kol md+ */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {STEPS.map((s) => (
-            <div key={s.n} className="border border-white/10 bg-white/5 rounded-xl p-6 md:p-7 relative">
-              <div className="font-mono font-bold text-5xl text-red-500/10 mb-5 leading-none select-none">
-                {s.n}
-              </div>
-              <h3 className="font-display font-bold text-base mb-2.5 text-white">{s.t}</h3>
-              <p className="text-gray-400 text-sm leading-relaxed">{s.d}</p>
+    <section id="process" className="py-20 md:py-32 px-5 md:px-20 pt-0">
+      <div className="max-w-[1200px] mx-auto">
+        <span className="font-mono text-[11px] text-[#00ff87] tracking-[0.15em] block mb-3">// KAKO RADIMO</span>
+        <h2 className="text-[clamp(36px,5vw,64px)] font-extrabold leading-[1] tracking-[-0.02em] mb-4">Proces koji <span className="text-[#00ff87]">isporučuje</span><br />rezultate</h2>
+        <div className="grid md:grid-cols-4 gap-0 mt-14 border border-white/10 rounded-2xl overflow-hidden">
+          {STEPS.map((s, i) => (
+            <div key={s.num} className="p-6 md:p-10 border-r border-white/10 last:border-r-0 hover:bg-white/5 transition-all">
+              <div className="font-mono text-5xl font-bold text-[#00ff87]/10 leading-none mb-5">{s.num}</div>
+              <div className="w-6 h-0.5 bg-[#00ff87] mb-4 transition-all duration-300 group-hover:w-9" />
+              <h3 className="text-[clamp(15px,1.5vw,17px)] font-bold mb-2.5">{s.title}</h3>
+              <p className="text-[13px] text-white/40 leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -749,115 +631,64 @@ function Process() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CONTACT
+// CONTACT SECTION
 // ─────────────────────────────────────────────────────────────────────────────
 function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "", type: "erp" });
+  const [form, setForm] = useState({ name: "", email: "", type: "erp", message: "" });
   const [sent, setSent] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSent(true);
-    setTimeout(() => setSent(false), 4000);
-    setForm({ name: "", email: "", message: "", type: "erp" });
+    setTimeout(() => {
+      setSent(false);
+      setForm({ name: "", email: "", type: "erp", message: "" });
+    }, 4000);
   };
 
-  const inputClass =
-    "w-full px-4 py-3 rounded-xl text-sm outline-none bg-black/50 border border-white/10 text-white focus:border-red-500/40 transition-all placeholder:text-gray-600";
+  const inputClass = "w-full px-4 py-3 rounded-xl text-sm outline-none bg-white/5 border border-white/10 text-white focus:border-[#00ff87]/40 transition-all placeholder:text-white/20 font-sans";
 
   return (
-    <section id="kontakt" className="py-20 sm:py-24 px-6 md:px-10 border-t border-white/10">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 md:gap-20">
-        {/* Lijeva strana */}
+    <section id="kontakt" className="py-20 md:py-32 px-5 md:px-20 bg-[#0a0a0a] border-t border-white/10">
+      <div className="max-w-[1200px] mx-auto grid md:grid-cols-2 gap-10 md:gap-24">
         <div>
-          <span className="font-mono text-[11px] text-red-500 tracking-wider block mb-3">// KONTAKT</span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-tight mb-5 text-white">
-            Počnimo<br />
-            <span className="gradient-text-red">razgovor.</span>
-          </h2>
-          <p className="text-gray-400 text-base leading-relaxed mb-10">
-            Imate ideju, problem koji treba rješiti, ili samo pitanje?
-            Javite nam se — bez obaveza.
-          </p>
-          <div className="flex flex-col gap-6">
+          <span className="font-mono text-[11px] text-[#00ff87] tracking-[0.15em] block mb-3">// KONTAKT</span>
+          <h2 className="text-[clamp(36px,5vw,64px)] font-extrabold leading-[1] tracking-[-0.02em] mb-4">Počnimo <span className="text-[#00ff87]">razgovor.</span></h2>
+          <p className="text-white/45 text-[15px] leading-relaxed max-w-md mb-8">Imate ideju, problem koji treba rješiti, ili samo pitanje? Javite nam se — bez obaveza, bez žurbe.</p>
+          <div className="space-y-6">
             {[
-              { icon: "◈", label: "Email",          val: "info@nexora.ba" },
-              { icon: "◉", label: "Lokacija",        val: "Bosna i Hercegovina" },
-              { icon: "◎", label: "Radno vrijeme",   val: "Pon–Pet, 08:00–16:00" },
+              { icon: "✉", label: "Email", val: "info@nexora.ba" },
+              { icon: "◉", label: "Lokacija", val: "Bosna i Hercegovina" },
+              { icon: "◎", label: "Radno vrijeme", val: "Pon–Pet, 08:00–16:00" },
             ].map((c) => (
-              <div key={c.label} className="flex items-center gap-4">
-                <span className="text-2xl text-red-500 flex-shrink-0">{c.icon}</span>
+              <div key={c.label} className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-lg border border-[#00ff87]/20 bg-[#00ff87]/10 flex items-center justify-center text-lg">{c.icon}</div>
                 <div>
-                  <div className="text-[11px] font-mono text-gray-500 mb-0.5">{c.label}</div>
-                  <div className="text-sm text-gray-400">{c.val}</div>
+                  <div className="font-mono text-[10px] text-white/30 tracking-[0.1em] uppercase mb-1">{c.label}</div>
+                  <div className="text-sm text-white/65">{c.val}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
-
-        {/* Desna strana — forma */}
-        <div className="bg-white/5 rounded-2xl p-6 sm:p-9 border border-red-500/20">
+        <div className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-10">
           {sent ? (
-            <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 text-center">
-              <span className="text-5xl text-red-500">◈</span>
-              <h3 className="font-display font-bold text-2xl text-white">Poruka primljena!</h3>
-              <p className="text-gray-400">Javit ćemo se u roku od 24 sata.</p>
+            <div className="flex flex-col items-center justify-center min-h-[320px] gap-4 text-center">
+              <div className="text-5xl text-[#00ff87] animate-pop">◈</div>
+              <h3 className="text-2xl font-bold">Poruka primljena!</h3>
+              <p className="text-white/45 text-sm">Javit ćemo se u roku od 24 sata.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
-                {[
-                  { id: "name",  label: "Ime i prezime", ph: "Vaše ime",     type: "text"  },
-                  { id: "email", label: "Email",          ph: "vas@email.com", type: "email" },
-                ].map((f) => (
-                  <div key={f.id}>
-                    <label className="text-[11px] font-mono text-gray-500 block mb-2">{f.label}</label>
-                    <input
-                      type={f.type}
-                      required
-                      placeholder={f.ph}
-                      value={form[f.id as keyof typeof form] as string}
-                      onChange={(e) => setForm({ ...form, [f.id]: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                ))}
+                <div><label className="font-mono text-[10px] text-white/30 tracking-[0.1em] uppercase block mb-2">Ime i prezime</label><input type="text" required placeholder="Vaše ime" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} /></div>
+                <div><label className="font-mono text-[10px] text-white/30 tracking-[0.1em] uppercase block mb-2">Email</label><input type="email" required placeholder="vas@email.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputClass} /></div>
               </div>
-
-              <div>
-                <label className="text-[11px] font-mono text-gray-500 block mb-2">Vrsta projekta</label>
-                <select
-                  value={form.type}
-                  onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className={inputClass + " cursor-pointer"}
-                >
-                  <option value="erp">ERP / MES sistem</option>
-                  <option value="web">Web stranica / aplikacija</option>
-                  <option value="mobile">Mobilna aplikacija</option>
-                  <option value="support">Podrška / Nadogradnja</option>
-                  <option value="other">Ostalo</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-mono text-gray-500 block mb-2">Poruka</label>
-                <textarea
-                  required
-                  rows={5}
-                  placeholder="Opišite vaš projekat..."
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className={inputClass + " resize-none"}
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="bg-red-600 hover:bg-red-500 text-white font-bold text-sm px-6 py-3.5 rounded-xl border-none cursor-pointer mt-1 transition-all w-full"
-              >
-                Pošalji poruku →
-              </button>
+              <div><label className="font-mono text-[10px] text-white/30 tracking-[0.1em] uppercase block mb-2">Vrsta projekta</label><select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={`${inputClass} appearance-none cursor-pointer`}>
+                <option value="erp">ERP / MES sistem</option><option value="web">Web stranica / aplikacija</option><option value="mobile">Mobilna aplikacija</option><option value="support">Podrška / Nadogradnja</option><option value="other">Ostalo</option>
+              </select></div>
+              <div><label className="font-mono text-[10px] text-white/30 tracking-[0.1em] uppercase block mb-2">Poruka</label><textarea rows={4} required placeholder="Opišite vaš projekat..." value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${inputClass} resize-none`} /></div>
+              <button type="submit" className="w-full py-3.5 rounded-xl text-sm font-bold bg-[#00ff87] text-[#050505] hover:bg-white transition-all mt-2">Pošalji poruku →</button>
             </form>
           )}
         </div>
@@ -871,60 +702,51 @@ function Contact() {
 // ─────────────────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="py-7 px-6 md:px-10 border-t border-white/10 flex items-center justify-between flex-wrap gap-4">
+    <footer className="py-7 px-5 md:px-20 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
       <div className="flex items-center gap-2.5">
-        <div className="w-6 h-6 rounded-md border border-red-500/25 bg-red-500/10 flex items-center justify-center">
-          <div className="w-2 h-2 rounded-sm bg-gradient-to-br from-red-500 to-red-700" />
-        </div>
-        <span className="font-display font-bold text-base tracking-wider text-gray-500">Nexora</span>
+        <div className="w-6 h-6 rounded-md border border-[#00ff87]/20 bg-[#00ff87]/10 flex items-center justify-center"><div className="w-2 h-2 rounded-sm bg-[#00ff87]" /></div>
+        <span className="font-bold text-base tracking-[0.08em] text-white/40">Nexora</span>
       </div>
-      <p className="text-xs text-gray-500">© {new Date().getFullYear()} Nexora. Sva prava zadržana.</p>
-      <div className="flex gap-6">
-        {["LinkedIn", "GitHub", "Email"].map((l) => (
-          <a key={l} href="#" className="text-gray-500 text-xs no-underline hover:text-red-500 transition-colors">
-            {l}
-          </a>
-        ))}
-      </div>
+      <p className="text-xs text-white/25">© 2025 Nexora. Sva prava zadržana.</p>
+      <div className="flex gap-7"><a href="#" className="text-xs text-white/30 hover:text-[#00ff87] transition-colors">LinkedIn</a><a href="#" className="text-xs text-white/30 hover:text-[#00ff87] transition-colors">GitHub</a><a href="#" className="text-xs text-white/30 hover:text-[#00ff87] transition-colors">Email</a></div>
     </footer>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// HOME — state machine
+// HOME PAGE
 // ─────────────────────────────────────────────────────────────────────────────
-/*
- * FAZE:
- * "loading"   → LoadingScreen prikazan, sadržaj SKRIVEN (visibility:hidden)
- * "revealing" → RevealCurtain na vrhu, sadržaj VIDLJIV ispod
- * "done"      → normalna stranica, ništa posebno
- *
- * ZAŠTO visibility:hidden a ne display:none?
- * Sa display:none, DOM se ne renderuje → kad se RevealCurtain ukloni, browser
- * mora renderovati sve odjednom → treptanje/flash.
- * Sa visibility:hidden, sve je renderovano (pa i fotke se počinju loadovati),
- * samo nije vidljivo. Tranzicija iz loading→revealing je instant, bez flash-a.
- */
 export default function Home() {
   const [phase, setPhase] = useState<"loading" | "revealing" | "done">("loading");
 
+  useEffect(() => {
+    // Dodaj globalne CSS animacije
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+      @keyframes scrollLine { 0%,100% { opacity: 0; transform: scaleY(0); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); } }
+      @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+      .animate-blink { animation: blink 1s step-end infinite; }
+      .animate-scrollLine { animation: scrollLine 2s ease-in-out infinite; }
+      .animate-marquee { animation: marquee 28s linear infinite; }
+      .animate-pop { animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+      html { scroll-behavior: smooth; }
+    `;
+    document.head.appendChild(style);
+    return () => { style.remove(); };
+  }, []);
+
   return (
-    <main className="bg-black min-h-screen">
-      {/* LOADER */}
-      {phase === "loading" && (
-        <LoadingScreen onReady={() => setPhase("revealing")} />
-      )}
-
-      {/* CURTAIN */}
-      {phase === "revealing" && (
-        <RevealCurtain onGone={() => setPhase("done")} />
-      )}
-
-      {/* SADRŽAJ */}
+    <main className="bg-[#050505] text-white font-['Syne',sans-serif] min-h-screen">
+      {phase === "loading" && <LoadingScreen onReady={() => setPhase("revealing")} />}
+      {phase === "revealing" && <RevealCurtain onGone={() => setPhase("done")} />}
       <div style={{ visibility: phase === "loading" ? "hidden" : "visible" }}>
         <Nav />
         <Hero />
+        <Marquee />
         <Services />
+        <Stats />
         <Technologies />
         <Process />
         <Contact />
